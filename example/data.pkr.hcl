@@ -1,0 +1,64 @@
+# Copyright (c) HashiCorp, Inc.
+# SPDX-License-Identifier: MPL-2.0
+
+packer {
+    required_plugins {
+        artifactory = {
+            version = ">= 1.1.0"
+            source  = "github.com/rptcloud/artifactory"
+        }
+    }
+}
+
+variable "artif_token" {
+    type        = string
+    description = "Identity token of the Artifactory account with access to execute commands"
+    sensitive   = true
+    default     = env("ARTIFACTORY_TOKEN")
+}
+
+variable "artif_server" {
+    type        = string
+    description = "The Artifactory API server address"
+    default     = env("ARTIFACTORY_SERVER")
+}
+
+data "artifactory" "basic-example" {
+    # Provide via environment variables
+    artifactory_token     = var.artif_token  
+    artifactory_server    = var.artif_server
+
+    artifact_name = "test-artifact"
+    file_type     = "ova"
+    
+    filter = {
+        release = "latest-stable"
+        testing = "passed"
+    }
+}
+
+locals {
+    name         = data.artifactory.basic-example.name
+    create_date  = data.artifactory.basic-example.creation_date
+    artifact_uri = data.artifactory.basic-example.artifact_uri
+    download_uri = data.artifactory.basic-example.download_uri
+}
+
+source "null" "basic-example" {
+    communicator = "none"
+}
+
+build {
+    sources = [
+        "source.null.basic-example"
+    ]
+
+    provisioner "shell-local" {
+        inline = [
+            "echo artifact name: ${local.name}",
+            "echo artifact creation date: ${local.create_date}",
+            "echo artifact URI: ${local.artifact_uri}",
+            "echo artifact download URI: ${local.download_uri}"
+        ]
+    }
+}
