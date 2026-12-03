@@ -12,6 +12,9 @@ on:
         description: "A branch or SHA"
         default: 'main'
         required: false
+# The org default GITHUB_TOKEN is read-only; the job commits generated.txt back to main.
+permissions:
+  contents: write
 jobs:
   notify-release:
     runs-on: ubuntu-latest

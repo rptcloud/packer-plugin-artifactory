@@ -3,6 +3,9 @@ on:
   push:
     tags:
       - '*.*.*'   # Proper releases
+# The org default GITHUB_TOKEN is read-only; the job commits generated.txt back to main.
+permissions:
+  contents: write
 jobs:
   strip-version:
     runs-on: ubuntu-latest
