@@ -5,7 +5,7 @@ If the download portion is unnecessary (say the download occurred in a previous 
 
 It is assumed that the datastore path where the image files were downloaded is the same where the converted image files should be stored. This is the default behavior, but deviations from this are checked and handled behind the scenes.
 
-This component is meant to be used in conjunction with the [vSphere-Clone](https://developer.hashicorp.com/packer/integrations/hashicorp/vsphere/latest/components/builder/vsphere-clone) Builder.
+This component is meant to be used in conjunction with the [vSphere-Clone](https://developer.hashicorp.com/packer/integrations/vmware/vsphere/latest/components/builder/vsphere-clone) Builder.
 
 
 ## Advisements
