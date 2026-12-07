@@ -53,6 +53,7 @@ There are several ways to provide credentials for JFrog Artifactory authenticati
 - Environment variables
     - Exported
     - .env File
+- HashiCorp Vault
 
 #### Server API Address
 When you create a repository, JFrog shows its URL. That URL points at the repository itself and ends in `/api/generic/<repository>` (for a generic repository):
@@ -242,6 +243,35 @@ VCENTER_SERVER=vc01.domain.com
 VCENTER_USER=auser@domain.com
 VCENTER_PASSWORD=MyP@$$w0rd!
 ```
+
+#### HashiCorp Vault
+Credentials can be read from HashiCorp Vault at build time with Packer's built-in [`vault()`](https://developer.hashicorp.com/packer/docs/templates/hcl_templates/functions/contextual/vault) function, so they are never stored on the build machine. The function reads from the KV secrets engine (version 1 or 2).
+
+Requirements:
+- `vault()` can only be used in a `local`, not in a variable's default value. Reference the local from the data source or post-processor.
+- Passing a local to a data source needs a recent version of Packer. Packer 1.11 evaluates data sources before locals and fails with `This object does not have an attribute named ...`; this was tested successfully with Packer 1.16.3.
+- Packer connects to Vault using the standard `VAULT_ADDR` and `VAULT_TOKEN` environment variables (plus `VAULT_NAMESPACE` if you use namespaces, and `VAULT_CACERT` or `VAULT_SKIP_VERIFY` for self-signed certificates). The Vault token only needs read access to the secret's path.
+
+**Usage: Vault**
+Store the secret (KV version 2 mounted at `secret/`):
+```sh
+vault kv put secret/packer/artifactory token=-   # paste the identity token, then Ctrl+D
+```
+
+Read it in the template. For KV version 2, include `/data/` in the path:
+```hcl
+local "artif_token" {
+  expression = vault("/secret/data/packer/artifactory", "token")
+  sensitive  = true
+}
+
+data "artifactory" "basic-example" {
+  artifactory_server = var.artif_server
+  artifactory_token  = local.artif_token
+}
+```
+
+The same approach works for the vCenter password, for example `vault("/secret/data/packer/vcenter", "password")`.
 
 ### Troubleshooting
 
